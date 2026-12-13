@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator identity with role permission",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["owner", "manager", "cashier"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public storefront and POS synchronized garment catalog entry (never includes purchase cost)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Shirts", "T-Shirts", "Pants", "Jackets", "Accessories"] },
+        "collectionId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "fabric": { "type": "string", "maxLength": 240 },
+        "priceEgp": { "type": "number" },
+        "compareAtEgp": { "type": "number" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "galleryUrls": { "type": "array" },
+        "modelUrl": { "type": "string", "maxLength": 500 },
+        "garmentType": { "type": "string", "enum": ["jacket", "shirt", "tshirt", "trousers", "accessory"] },
+        "wardrobeRail": { "type": "string", "enum": ["outerwear", "essentials", "tailoring", "plinth"] },
+        "colors": { "type": "array" },
+        "sizes": { "type": "array" },
+        "variants": { "type": "array" },
+        "totalStock": { "type": "number" },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sku", "name", "category", "priceEgp", "published", "featured", "isNewArrival", "sortOrder", "garmentType", "wardrobeRail", "variants", "totalStock", "createdAt", "updatedAt"]
+    },
+    "ProductInternal": {
+      "title": "ProductInternal",
+      "description": "Private admin-only purchasing cost and supplier metadata isolated from public reads",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "costEgp": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "costEgp", "updatedAt"]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Curated editorial fashion collection",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "season": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "season", "sortOrder", "active", "updatedAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Storefront editorial hero or announcement banner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "placement": { "type": "string", "enum": ["hero", "editorial", "announcement"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "placement", "title", "active", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer website order with line items, pricing snapshot, payment and delivery state",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "channel": { "type": "string", "enum": ["website", "pos"] },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "deliveryAddress": { "type": "string", "maxLength": 500 },
+        "governorate": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "items": { "type": "array" },
+        "subtotalEgp": { "type": "number" },
+        "discountEgp": { "type": "number" },
+        "shippingEgp": { "type": "number" },
+        "totalEgp": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "card_on_delivery", "instapay", "pos_cash", "pos_card"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "refunded"] },
+        "orderStatus": { "type": "string", "enum": ["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled", "refunded"] },
+        "stockReserved": { "type": "boolean" },
+        "ledgerSynced": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "channel", "customerName", "customerPhone", "deliveryAddress", "items", "subtotalEgp", "discountEgp", "shippingEgp", "totalEgp", "paymentMethod", "paymentStatus", "orderStatus", "stockReserved", "ledgerSynced", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Idempotent accounting ledger record preventing double-counting across POS and Website",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "channel": { "type": "string", "enum": ["website", "pos"] },
+        "entryType": { "type": "string", "enum": ["sale_revenue", "refund_reversal", "pos_sale"] },
+        "grossEgp": { "type": "number" },
+        "discountEgp": { "type": "number" },
+        "netEgp": { "type": "number" },
+        "cogsEgp": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNumber", "channel", "entryType", "grossEgp", "discountEgp", "netEgp", "cogsEgp", "paymentMethod", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Admin-only customer relationship summary",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 500 },
+        "ordersCount": { "type": "number" },
+        "totalSpendEgp": { "type": "number" },
+        "lastOrderAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "ordersCount", "totalSpendEgp", "lastOrderAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global policy configuration for order reservation and storefront settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reservationPolicy": { "type": "string", "enum": ["reserve_on_checkout", "reserve_on_confirm"] },
+        "freeShippingThresholdEgp": { "type": "number" },
+        "shippingFeeEgp": { "type": "number" },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "storeAddress": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reservationPolicy", "freeShippingThresholdEgp", "shippingFeeEgp", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public & POS shared catalog items without internal purchase costs"
+    },
+    "/product_internals/{productId}": {
+      "schema": { "$ref": "#/entities/ProductInternal" },
+      "description": "Private admin-only purchase costs and supplier details"
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/Collection" },
+      "description": "Storefront fashion collections"
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Editorial storefront banners"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Website and POS orders with variant stock reservation tracking"
+    },
+    "/accounting_ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Admin-only idempotent financial ledger"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Admin-only customer records"
+    },
+    "/store_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront policy and contact settings"
+    }
+  }
+}
